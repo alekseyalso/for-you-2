@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<meta name="claude:search" content="Страница-признание: терминал печатает строки, по нажатию кнопки появляется большое сердце из слов «я тебя люблю» на разных языках.">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#eee;font:14px ui-monospace,Menlo,monospace;overflow:hidden}
+#t{position:absolute;top:30%;left:7%;right:7%;line-height:1.5}
+#t p{margin:0 0 6px;min-height:1.5em}
+button{display:none;margin-top:14px;padding:13px 20px;background:#8b0024;color:#fff;border:1px solid #d01843;font:700 14px ui-monospace,Menlo,monospace}
+small{display:none;margin-top:14px;color:#999}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}body{cursor:pointer}button{position:relative;cursor:pointer}
+</style></head><body>
+<div id="t"><p style="color:#d01856"></p><p></p><p style="margin-top:22px;font-style:italic"></p>
+<button>🔒 Секретное сообщение</button><br><small>(или просто нажми в любом месте)</small></div>
+<canvas></canvas>
+<script>
+const LINES=['[system] Initializing heart.PROTOCOL_v2.0...','[status] READY','> Секретное сообщение для тебя, открой его'];
+const W=['Я тебя люблю','Te amo','Ti amo','Je t’aime','Ich liebe dich','I love you','Seni seviyorum','Kocham cię','사랑해','愛してる','我愛你','Σ’ αγαπώ','Eu te amo','Anh yêu em','Jag älskar dig','Ik hou van jou','Aku cinta kamu','ฉันรักเธอ','Te iubesc','Я тебе кохаю'];
+const p=document.querySelectorAll('p'),box=document.getElementById('t'),c=document.querySelector('canvas'),x=c.getContext('2d');
+let ready=false,started=false;
+(async()=>{for(let i=0;i<3;i++)for(const ch of LINES[i]){p[i].textContent+=ch;await new Promise(r=>setTimeout(r,30))}
+document.querySelector('button').style.display=document.querySelector('small').style.display='inline-block';ready=true})();
+function inside(px,py){const u=px,v=-py,a=u*u+v*v-1;return a*a*a-u*u*v*v*v<=0}
+function heart(){
+ box.remove();const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;c.width=w*d;c.height=h*d;x.scale(d,d);
+ const s=Math.min(w/2.4,h/2.6),fs=Math.max(8,s/17),cx=w/2,cy=h/2+s*.1,list=[];
+ x.textAlign='center';x.textBaseline='middle';
+ for(let n=0;n<6000&&list.length<320;n++){
+  const u=Math.random()*2.4-1.2,v=Math.random()*2.4-1.35,t=W[n%W.length],f=fs*(.8+Math.random()*.5);
+  x.font=`700 ${f}px sans-serif`;const tw=x.measureText(t).width,X=cx+u*s,Y=cy+v*s,half=tw/2/s;
+  if(!inside(u-half*.7,v)||!inside(u+half*.7,v))continue;
+  if(list.some(o=>Math.abs(o.X-X)<(o.tw+tw)/2+3&&Math.abs(o.Y-Y)<(o.f+f)/2+1))continue;
+  list.push({t,f,X,Y,tw});
+ }
+ let i=0,last=0;(function draw(now){
+  if((now||0)-last>110){last=now||0;const o=list[i++];x.font=`700 ${o.f}px sans-serif`;x.fillStyle=Math.random()<.06?'#fff':'#e0182d';x.fillText(o.t,o.X,o.Y)}
+  if(i<list.length)requestAnimationFrame(draw)})();
+}
+function melody(a){const notes=[523,659,784,988,880,784,659,698,587,698,880,784,659,587];
+ let t=a.currentTime+.1;(function loop(){for(const f of notes){const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.2);t+=.48}
+ setTimeout(loop,(t-a.currentTime-.5)*1000)})()}
+function music(){const A=window.AudioContext||window.webkitAudioContext,a=new A();a.resume();
+ const m=new Audio('music.mp3');m.loop=true;m.play().catch(()=>melody(a))}
+function open_(){if(ready&&!started){started=true;music();heart()}}
+document.querySelector('button').addEventListener('click',open_);
+document.body.addEventListener('click',open_);
+</script></body></html>

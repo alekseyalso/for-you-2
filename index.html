@@ -24,18 +24,33 @@ document.querySelector('button').style.display=document.querySelector('small').s
 function inside(px,py){const u=px,v=-py,a=u*u+v*v-1;return a*a*a-u*u*v*v*v<=0}
 function heart(){
  box.remove();const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;c.width=w*d;c.height=h*d;x.scale(d,d);
- const s=Math.min(w/2.4,h/2.6),fs=Math.max(8,s/17),cx=w/2,cy=h/2+s*.1,list=[];
+ const s=Math.min(w/2.4,h/2.6),fs=Math.max(8,s/18),cx=w/2,cy=h/2+s*.1,list=[];
  x.textAlign='center';x.textBaseline='middle';
- for(let n=0;n<6000&&list.length<320;n++){
-  const u=Math.random()*2.4-1.2,v=Math.random()*2.4-1.35,t=W[n%W.length],f=fs*(.8+Math.random()*.5);
-  x.font=`700 ${f}px sans-serif`;const tw=x.measureText(t).width,X=cx+u*s,Y=cy+v*s,half=tw/2/s;
-  if(!inside(u-half*.7,v)||!inside(u+half*.7,v))continue;
-  if(list.some(o=>Math.abs(o.X-X)<(o.tw+tw)/2+3&&Math.abs(o.Y-Y)<(o.f+f)/2+1))continue;
-  list.push({t,f,X,Y,tw});
+ function add(u,v,t,f,edge){
+  x.font=`700 ${f}px sans-serif`;const tw=x.measureText(t).width,X=cx+u*s,Y=cy+v*s;
+  if(list.some(o=>Math.abs(o.X-X)<(o.tw+tw)/2+2&&Math.abs(o.Y-Y)<(o.f+f)/2))return;
+  list.push({t,f,X,Y,tw,edge,color:Math.random()<.06?'#ffd7de':'#ff2b4a'});
  }
- let i=0,last=0;(function draw(now){
-  if((now||0)-last>110){last=now||0;const o=list[i++];x.font=`700 ${o.f}px sans-serif`;x.fillStyle=Math.random()<.06?'#fff':'#e0182d';x.fillText(o.t,o.X,o.Y)}
-  if(i<list.length)requestAnimationFrame(draw)})();
+ function radius(dx,dy){let lo=0,hi=2;for(let i=0;i<20;i++){const m=(lo+hi)/2;inside(dx*m,dy*m)?lo=m:hi=m}return lo}
+ let n=0;
+ for(let i=0;i<150;i++){const q=-Math.PI/2+i/150*Math.PI*2,dx=Math.cos(q),dy=Math.sin(q),r=radius(dx,dy)*.97;
+  add(dx*r,dy*r,W[n++%W.length],fs*.85,true)}
+ const edgeCount=list.length,inner=[];
+ for(let i=0;i<9000&&list.length<330;i++){
+  const u=Math.random()*2.4-1.2,v=Math.random()*2.4-1.35,t=W[n++%W.length],f=fs*(.8+Math.random()*.45);
+  x.font=`700 ${f}px sans-serif`;const half=x.measureText(t).width/2/s;
+  if(!inside(u-half,v)||!inside(u+half,v))continue;
+  const before=list.length;add(u,v,t,f,false);
+  if(list.length>before){const o=list[before],len=Math.hypot(u,v)||1;o.depth=len/radius(u/len,v/len)}
+ }
+ const fill=list.slice(edgeCount).sort((p,q)=>q.depth-p.depth),all=list.slice(0,edgeCount).concat(fill);
+ let at=0;for(const o of all){o.at=at;at+=o.edge?110:95}
+ let start;(function draw(now){
+  if(!now)return requestAnimationFrame(draw);
+  start=start||now;const time=now-start;x.clearRect(0,0,w,h);
+  for(const o of all){const k=Math.min(1,(time-o.at)/1400);if(k<=0)continue;
+   x.globalAlpha=k*k*(3-2*k);x.font=`700 ${o.f}px sans-serif`;x.fillStyle=o.color;x.fillText(o.t,o.X,o.Y)}
+  if(time<at+1400)requestAnimationFrame(draw)})();
 }
 function melody(a){const notes=[523,659,784,988,880,784,659,698,587,698,880,784,659,587];
  let t=a.currentTime+.1;(function loop(){for(const f of notes){const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;
